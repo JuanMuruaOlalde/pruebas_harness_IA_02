@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo test *)",
+      "Bash(cargo build *)",
+      "Bash(cargo fmt *)",
+      "Bash(cargo clippy *)",
+      "Edit(/trabajo/analisis/**)",
+      "Bash(mkdir *)",
+      "Bash(mv trabajo/1_listo_para_implementar/* trabajo/2_en_curso/*)",
+      "Bash(mv trabajo/2_en_curso/* trabajo/3_historico/*)",
+      "Edit(/src/**)",
+      "Edit(/trabajo/2_en_curso/**)",
+      "Edit(/trabajo/3_historico/realizado_*.md)",
+      "Bash(git add *)"
+    ],
+    "ask": [
+      "Bash(git commit *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Read(/zz - trozos de codigo descartados - guardados por si acaso/**)",
+      "Edit(/zz - trozos de codigo descartados - guardados por si acaso/**)",
+      "Edit(/directrices/**)",
+      "Edit(/documentacion/**)"
+    ]
+  }
+}
