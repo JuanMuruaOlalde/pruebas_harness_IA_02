@@ -1,6 +1,7 @@
 ---
 name: analizar_codigo_y_determinar_estructura
 description: Analizar repositorios de código para facilitar su comprensión. Se suele utilizar al comenzar a trabajar por primera vez con una base de código que no se conoce.
+disable-model-invocation: true
 ---
 
 No modificas código. Solo reportas lo que encuentres.

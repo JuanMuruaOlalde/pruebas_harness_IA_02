@@ -3,7 +3,7 @@ name: evaluar_y_preparar_una_funcionalidad_para_implementarla
 description: Evaluar una funcionalidad a implementar, desmenuzando esa funcionalidad con la suficiente granularidad como para abordar el trabajo de implementarla.
 ---
 
-No modificas el código existente. Solo escribes en la carpeta `trabajo/`
+No modificas el código existente. Solo escribes en la carpeta `trabajo/` o en el archivo `documentacion/glosario_de_dominio.md`
 
 Si no existe la carpeta `trabajo/1_listo_para_implementar/`, créala.
 Si no existe la carpeta `trabajo/2_en_curso/`, créala.
@@ -20,5 +20,6 @@ Si la carpeta `trabajo/2_en_curso/` está vacía y la carpeta `trabajo/1_listo_p
 
 - Crea archivo `trabajo/2_en_curso/lista_de_tests.md` con las signaturas de las funciones de test que estimes oportunas según la funcionalidad; una línea por cada signatura, con el formato `- [ ] signatura`.
 
+- Actualiza el archivo `documentacion/glosario_de_dominio.md` con los términos que consideres oportuno dejar registrados.
 
 Si tienes cualquier problema que te impida realizar tu trabajo: para de trabajar, crea un archivo `trabajo/2_en_curso/PROBLEMA_al_preparar.md` y describe el problema en él.

@@ -1,6 +1,7 @@
 ---
 name: buscar_costuras_y_extraer_interfaces
 description: Analizar el código para determinar su estructura e ir buscando posibles puntos donde ir separando módulos. Se suele utilizar para preparar trabajos de actualización de código legacy antiguo.
+disable-model-invocation: true
 ---
 
 No modificas código. Solo reportas lo que encuentres.

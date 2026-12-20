@@ -9,7 +9,7 @@ Te encargas de verificar que:
 
 - No hay ningún archivo `PROBLEMA_*.md` en la carpeta `trabajo/2_en_curso/`.
 
-- En el archivo `trabajo/2_en_curso/lista_de_tests.md`, todas las signaturas están implementadas (marcadas como `- [x]`). 
+- Todas las signaturas en el archivo `trabajo/2_en_curso/lista_de_tests.md` están implementadas. 
 
 - Todos los test en el código pasan, sin que falle ninguno.
 

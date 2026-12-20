@@ -6,12 +6,14 @@
       "Bash(cargo fmt *)",
       "Bash(cargo clippy *)",
       "Edit(/trabajo/analisis/**)",
+      "Bash(git checkout -b *)",
       "Bash(mkdir *)",
       "Bash(mv trabajo/1_listo_para_implementar/* trabajo/2_en_curso/*)",
       "Bash(mv trabajo/2_en_curso/* trabajo/3_historico/*)",
       "Edit(/src/**)",
       "Edit(/trabajo/2_en_curso/**)",
       "Edit(/trabajo/3_historico/realizado_*.md)",
+      "Edit(/documentacion/glosario_de_dominio.md)",
       "Bash(git add *)"
     ],
     "ask": [
@@ -22,7 +24,7 @@
       "Read(/zz - trozos de codigo descartados - guardados por si acaso/**)",
       "Edit(/zz - trozos de codigo descartados - guardados por si acaso/**)",
       "Edit(/directrices/**)",
-      "Edit(/documentacion/**)"
+      "Edit(/documentacion/architecture_decision_record.md)"
     ]
   }
 }

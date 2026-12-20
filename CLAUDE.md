@@ -30,7 +30,7 @@ cargo test
 Allá donde sea conveniente:
 - Implementar una arquitectura Hexagonal (Ports&Adapters).
 - Seguir los principios SOLID.
-- Seguir la metodología DDD (Domain Driven Design). El glosario de dominio está en el archivo `glosario_de_dominio.md`.
+- Seguir la metodología DDD (Domain Driven Design). El glosario de dominio está en el archivo `documentacion/glosario_de_dominio.md`.
 
 ### Mapa de la arquitectura actual
 
@@ -44,6 +44,8 @@ Las funcionalidades avanzan por las carpetas de `trabajo/`:
 - `2_en_curso/`: la funcionalidad en curso de implementación. Si aparece un `PROBLEMA_*.md`, el bucle se detiene.
 - `3_historico/`: las funcionalidades terminadas y los informes `realizado_AAAAMMDDTHHMMSS.md` de cada ejecución del bucle.
 
+El paso de funcionalidades desde la carpeta `trabajo/0_funcionalidades_y_tareas_pendientes/` a `trabajo/1_listo_para_implementar/` la hace el usuario.
+
 La skill `/programacion_en_bucle_automatico` solo se lanza a mano, cuando el usuario la invoca directamente. Pasos de cada vuelta:
 
 1. `evaluar_y_preparar_una_funcionalidad_para_implementarla`
@@ -53,6 +55,8 @@ La skill `/programacion_en_bucle_automatico` solo se lanza a mano, cuando el usu
 5. `cargo fmt`
 6. `validar_codigo_y_commitearlo`
 
+Se crea una nueva rama de git en cada lanzamiento. No es conveniente poner demasiadas funcionalidades a implementar en un solo lanzamiento. Fusionar luego esa rama con `main` no es automático, se realiza manualmente.
+
 En `.claude/settings.json`, `git commit` pide confirmación y `git push` está prohibido.
 
 Fuera del flujo de trabajo hay dos skill de análisis: `analizar_codigo_y_determinar_estructura` y `buscar_costuras_y_extraer_interfaces`. Se lanzan a mano, cuando el usuario las invoca directamente. Escriben sus informes en la carpeta `trabajo/analisis/`.
@@ -61,7 +65,7 @@ Fuera del flujo de trabajo hay dos skill de análisis: `analizar_codigo_y_determ
 
 No modificar la carpeta `directrices/`.
 
-No modificar la carpeta `documentacion/`.
+No modificar el archivo `documentacion/architecture_decision_record.md`.
 
 No modificar la carpeta `trabajo/0_funcionalidades_y_tareas_pendientes`; excepto para añadir nuevos archivos.
 

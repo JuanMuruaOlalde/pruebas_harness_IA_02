@@ -1,0 +1,11 @@
+# Decisiones de arquitectura - ADR (Architecture Decision Record)
+
+## Usar `egui` para el interfaz gráfico de usuario
+
+[https://crates.io/crates/egui](https://crates.io/crates/egui)
+
+Se ha acordado usarlo porque es sencillo de utilizar y está bien documentado. Por ahora, es suficiente para nuestros propósitos.
+
+Fecha del acuerdo: 2026-12-20
+
+Otras alternativas que se evaluaron: iced, Tauri, Yew
