@@ -15,4 +15,6 @@ Antes de dar por terminado tu trabajo,
 - Ejecuta todos los test de la aplicación y verifica que todos pasan.
 - Ejecuta `cargo clippy --all-targets` y verifica que no reporta warnings.
 
+Al terminar, documenta los cambios que has realizado escribiendolos en un archivo `trabajo/2_en_curso/refactorizacion_tras_programar.md`. Incluye un razonamiento del por qué de cada cambio.
+
 Si tienes cualquier problema que te impida realizar tu trabajo: para de trabajar, crea un archivo `trabajo/2_en_curso/PROBLEMA_al_refactorizar.md` y describe el problema en él.
