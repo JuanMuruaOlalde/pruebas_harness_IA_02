@@ -23,6 +23,11 @@ impl IdentificadorDePlanta {
     pub const fn planta_de_debajo(self) -> Self {
         IdentificadorDePlanta(self.0 - 1)
     }
+
+    /// Número de plantas que separan esta planta de la otra.
+    pub const fn distancia_a(self, otra_planta: IdentificadorDePlanta) -> u32 {
+        self.0.abs_diff(otra_planta.0)
+    }
 }
 
 /// Número que distingue a cada ascensor del edificio. Se numeran desde 1.

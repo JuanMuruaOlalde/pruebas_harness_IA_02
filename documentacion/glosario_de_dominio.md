@@ -28,3 +28,18 @@ Nomenclatura a emplear. Se irá ampliando a medida que surjan nuevos conceptos/t
 - **botón de llamada**: botón situado en una planta con el que una persona pide un ascensor; un botón por planta.
 - **llamada**: pulsación de un botón de llamada. **llamada pendiente**: la que espera a que quede libre algún ascensor para atenderla.
 - **botonera**: botones de dentro de un ascensor, un botón por planta, para elegir la planta de destino.
+- **control de tráfico**: servicio que decide qué ascensor atiende cada llamada y dónde esperan los ascensores libres.
+- **ascensor libre**: el que no está atendiendo ninguna llamada. Un ascensor que se está reposicionando está libre.
+- **atender una llamada**: enviar un ascensor a la planta de la llamada. La llamada queda **en curso** hasta que el ascensor llega a esa planta.
+- **ascensor más cercano** (a una planta): el de menor distancia entre su planta actual y esa planta. Si hay empate, el de menor identificador.
+- **movimiento**: envío de un ascensor desde una planta de origen a una planta de destino, con su marca de tiempo y su motivo.
+- **motivo de movimiento**: *atender llamada* o *reposicionamiento*.
+- **histórico de movimientos**: registro permanente de todos los movimientos.
+- **reposicionamiento**: mover los ascensores libres a las plantas donde es más probable que haya llamadas, para que las futuras se atiendan antes.
+- **franja horaria**: combinación de día de la semana y hora del día (por ejemplo, lunes de 08:00 a 08:59). Se usa para agrupar las llamadas del histórico.
+- **último mes**: los últimos 30 días hasta el momento actual.
+
+## Tiempo
+
+- **marca de tiempo**: instante en UTC, con precisión de segundos. Se escribe en formato ISO 8601: `AAAA-MM-DDTHH:MM:SSZ`.
+- **reloj**: lo que da la marca de tiempo actual. Puede ser el del sistema o uno manual (para tests y simulación).
