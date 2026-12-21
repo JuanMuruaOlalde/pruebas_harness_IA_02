@@ -6,6 +6,7 @@ use super::marca_de_tiempo::MarcaDeTiempoUtc;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MotivoDeMovimiento {
     AtenderLlamada,
+    LlevarPersona,
     Reposicionamiento,
 }
 

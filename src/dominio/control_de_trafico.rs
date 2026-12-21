@@ -8,6 +8,7 @@ use super::errores::{ErrorDelControlDeTrafico, ErrorDelEdificio};
 use super::identificadores::{IdentificadorDeAscensor, IdentificadorDePlanta};
 use super::movimiento::{MotivoDeMovimiento, Movimiento};
 use super::puertos::{HistoricoDeMovimientos, Reloj};
+use super::servicio_del_ascensor::ServicioDelAscensor;
 
 /// El último mes son los últimos 30 días hasta el momento actual.
 const DIAS_DEL_ULTIMO_MES: u16 = 30;
@@ -16,18 +17,22 @@ pub struct ControlDeTrafico<H: HistoricoDeMovimientos, R: Reloj> {
     edificio: Edificio,
     historico: H,
     reloj: R,
-    planta_de_la_llamada_en_curso_por_ascensor:
-        BTreeMap<IdentificadorDeAscensor, IdentificadorDePlanta>,
+    servicio_por_ascensor: BTreeMap<IdentificadorDeAscensor, ServicioDelAscensor>,
     llamadas_pendientes: VecDeque<IdentificadorDePlanta>,
 }
 
 impl<H: HistoricoDeMovimientos, R: Reloj> ControlDeTrafico<H, R> {
     pub fn nuevo(edificio: Edificio, historico: H, reloj: R) -> Self {
+        let servicio_por_ascensor = edificio
+            .identificadores_de_ascensores()
+            .into_iter()
+            .map(|identificador| (identificador, ServicioDelAscensor::Libre))
+            .collect();
         ControlDeTrafico {
             edificio,
             historico,
             reloj,
-            planta_de_la_llamada_en_curso_por_ascensor: BTreeMap::new(),
+            servicio_por_ascensor,
             llamadas_pendientes: VecDeque::new(),
         }
     }
@@ -49,16 +54,53 @@ impl<H: HistoricoDeMovimientos, R: Reloj> ControlDeTrafico<H, R> {
         &self,
         identificador_de_ascensor: IdentificadorDeAscensor,
     ) -> Result<bool, ErrorDelControlDeTrafico> {
-        if !self
-            .edificio
-            .identificadores_de_ascensores()
-            .contains(&identificador_de_ascensor)
-        {
-            return Err(ErrorDelEdificio::AscensorInexistente(identificador_de_ascensor).into());
+        Ok(self.servicio_del_ascensor(identificador_de_ascensor)? == ServicioDelAscensor::Libre)
+    }
+
+    pub fn servicio_del_ascensor(
+        &self,
+        identificador_de_ascensor: IdentificadorDeAscensor,
+    ) -> Result<ServicioDelAscensor, ErrorDelControlDeTrafico> {
+        self.servicio_por_ascensor
+            .get(&identificador_de_ascensor)
+            .copied()
+            .ok_or(ErrorDelEdificio::AscensorInexistente(identificador_de_ascensor).into())
+    }
+
+    /// La persona que está dentro del ascensor pulsa en la botonera su planta de destino.
+    pub fn pulsar_boton_de_la_botonera(
+        &mut self,
+        identificador_de_ascensor: IdentificadorDeAscensor,
+        planta_de_destino: IdentificadorDePlanta,
+    ) -> Result<(), ErrorDelControlDeTrafico> {
+        let ServicioDelAscensor::EsperandoDestino { .. } =
+            self.servicio_del_ascensor(identificador_de_ascensor)?
+        else {
+            return Err(ErrorDelControlDeTrafico::AscensorNoEsperaDestino(
+                identificador_de_ascensor,
+            ));
+        };
+        if !self.edificio.contiene_la_planta(planta_de_destino) {
+            return Err(ErrorDelEdificio::PlantaFueraDelEdificio(planta_de_destino).into());
         }
-        Ok(!self
-            .planta_de_la_llamada_en_curso_por_ascensor
-            .contains_key(&identificador_de_ascensor))
+        let planta_actual = self
+            .edificio
+            .planta_actual_del_ascensor(identificador_de_ascensor)?;
+        if planta_de_destino == planta_actual {
+            self.servicio_por_ascensor
+                .insert(identificador_de_ascensor, ServicioDelAscensor::Libre);
+            return Ok(());
+        }
+        self.enviar_ascensor(
+            identificador_de_ascensor,
+            planta_de_destino,
+            MotivoDeMovimiento::LlevarPersona,
+        )?;
+        self.servicio_por_ascensor.insert(
+            identificador_de_ascensor,
+            ServicioDelAscensor::LlevandoALaPersona { planta_de_destino },
+        );
+        Ok(())
     }
 
     /// Una persona pulsa el botón de llamada de la planta indicada.
@@ -69,7 +111,7 @@ impl<H: HistoricoDeMovimientos, R: Reloj> ControlDeTrafico<H, R> {
         if !self.edificio.contiene_la_planta(planta_de_la_llamada) {
             return Err(ErrorDelEdificio::PlantaFueraDelEdificio(planta_de_la_llamada).into());
         }
-        if self.la_planta_ya_tiene_una_llamada_pendiente_o_en_curso(planta_de_la_llamada) {
+        if self.la_planta_ya_tiene_una_llamada_pendiente_o_en_curso(planta_de_la_llamada)? {
             return Ok(());
         }
         match self.ascensor_libre_mas_cercano_a(planta_de_la_llamada)? {
@@ -81,11 +123,11 @@ impl<H: HistoricoDeMovimientos, R: Reloj> ControlDeTrafico<H, R> {
         }
     }
 
-    /// Avanza un paso de simulación: mueve los ascensores, libera los que han llegado a la planta
-    /// de su llamada y asigna las llamadas pendientes a los ascensores libres.
+    /// Avanza un paso de simulación: mueve los ascensores, actualiza su servicio según adónde
+    /// han llegado y asigna las llamadas pendientes a los ascensores libres.
     pub fn avanzar_un_paso(&mut self) -> Result<(), ErrorDelControlDeTrafico> {
         self.edificio.avanzar_un_paso();
-        self.liberar_los_ascensores_que_han_llegado_a_la_planta_de_su_llamada()?;
+        self.actualizar_el_servicio_de_los_ascensores_tras_el_paso()?;
         self.asignar_las_llamadas_pendientes_a_los_ascensores_libres()
     }
 
@@ -167,26 +209,28 @@ impl<H: HistoricoDeMovimientos, R: Reloj> ControlDeTrafico<H, R> {
         }
     }
 
+    /// Una llamada está en curso mientras un ascensor acude a su planta o espera allí destino.
     fn la_planta_ya_tiene_una_llamada_pendiente_o_en_curso(
         &self,
         planta: IdentificadorDePlanta,
-    ) -> bool {
-        self.llamadas_pendientes.contains(&planta)
-            || self
-                .planta_de_la_llamada_en_curso_por_ascensor
-                .values()
-                .any(|planta_en_curso| *planta_en_curso == planta)
+    ) -> Result<bool, ErrorDelControlDeTrafico> {
+        if self.llamadas_pendientes.contains(&planta) {
+            return Ok(true);
+        }
+        for (identificador, servicio) in &self.servicio_por_ascensor {
+            let planta_actual = self.edificio.planta_actual_del_ascensor(*identificador)?;
+            if servicio.planta_de_la_llamada_en_curso(planta_actual) == Some(planta) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     fn identificadores_de_ascensores_libres(&self) -> Vec<IdentificadorDeAscensor> {
-        self.edificio
-            .identificadores_de_ascensores()
-            .into_iter()
-            .filter(|identificador| {
-                !self
-                    .planta_de_la_llamada_en_curso_por_ascensor
-                    .contains_key(identificador)
-            })
+        self.servicio_por_ascensor
+            .iter()
+            .filter(|(_, servicio)| **servicio == ServicioDelAscensor::Libre)
+            .map(|(identificador, _)| *identificador)
             .collect()
     }
 
@@ -229,10 +273,10 @@ impl<H: HistoricoDeMovimientos, R: Reloj> ControlDeTrafico<H, R> {
             planta_de_la_llamada,
             MotivoDeMovimiento::AtenderLlamada,
         )?;
-        if planta_de_origen != planta_de_la_llamada {
-            self.planta_de_la_llamada_en_curso_por_ascensor
-                .insert(identificador_de_ascensor, planta_de_la_llamada);
-        }
+        self.servicio_por_ascensor.insert(
+            identificador_de_ascensor,
+            ServicioDelAscensor::al_asignarle_una_llamada(planta_de_origen, planta_de_la_llamada),
+        );
         Ok(())
     }
 
@@ -259,20 +303,12 @@ impl<H: HistoricoDeMovimientos, R: Reloj> ControlDeTrafico<H, R> {
         Ok(planta_de_origen)
     }
 
-    fn liberar_los_ascensores_que_han_llegado_a_la_planta_de_su_llamada(
+    fn actualizar_el_servicio_de_los_ascensores_tras_el_paso(
         &mut self,
     ) -> Result<(), ErrorDelControlDeTrafico> {
-        let mut ascensores_que_han_llegado = Vec::new();
-        for (identificador, planta_de_la_llamada) in
-            &self.planta_de_la_llamada_en_curso_por_ascensor
-        {
-            if self.edificio.planta_actual_del_ascensor(*identificador)? == *planta_de_la_llamada {
-                ascensores_que_han_llegado.push(*identificador);
-            }
-        }
-        for identificador in ascensores_que_han_llegado {
-            self.planta_de_la_llamada_en_curso_por_ascensor
-                .remove(&identificador);
+        for (identificador, servicio) in self.servicio_por_ascensor.iter_mut() {
+            let planta_actual = self.edificio.planta_actual_del_ascensor(*identificador)?;
+            *servicio = servicio.tras_avanzar_un_paso(planta_actual);
         }
         Ok(())
     }

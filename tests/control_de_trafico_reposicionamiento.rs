@@ -5,7 +5,9 @@ mod comun;
 
 use comun::*;
 use pruebas_harness_ia_02::adaptadores::RelojManual;
-use pruebas_harness_ia_02::dominio::{MarcaDeTiempoUtc, MotivoDeMovimiento, Movimiento};
+use pruebas_harness_ia_02::dominio::{
+    MarcaDeTiempoUtc, MotivoDeMovimiento, Movimiento, ServicioDelAscensor,
+};
 
 fn reloj() -> RelojManual {
     RelojManual::nuevo(lunes_a_las_ocho_y_cuarto())
@@ -277,4 +279,54 @@ fn un_ascensor_que_se_esta_reposicionando_esta_libre_y_atiende_llamadas() {
     assert_eq!(planta_de_destino(&control, 1), Some(planta(2)));
     assert!(!esta_libre(&control, 1));
     assert_eq!(planta_de_destino(&control, 2), None);
+}
+
+#[test]
+fn el_reposicionamiento_no_cuenta_los_movimientos_de_llevar_persona() {
+    let viajes_anteriores_hacia_la_planta_5: Vec<Movimiento> = llamadas_el_lunes_a_las_ocho(5, 5)
+        .into_iter()
+        .map(|movimiento| Movimiento {
+            motivo: MotivoDeMovimiento::LlevarPersona,
+            ..movimiento
+        })
+        .collect();
+    let historico = historico_con(
+        [
+            viajes_anteriores_hacia_la_planta_5,
+            llamadas_el_lunes_a_las_ocho(3, 1),
+        ]
+        .concat(),
+    );
+    let mut control = control_con_historico([0, 0, 0], historico, reloj());
+
+    control.reposicionar_ascensores_libres().unwrap();
+
+    assert_eq!(destinos_de_los_ascensores(&control), [Some(3), None, None]);
+}
+
+#[test]
+fn el_reposicionamiento_no_mueve_los_ascensores_que_esperan_destino_o_llevan_a_una_persona() {
+    let historico = historico_con(
+        [
+            llamadas_el_lunes_a_las_ocho(5, 3),
+            llamadas_el_lunes_a_las_ocho(-2, 2),
+        ]
+        .concat(),
+    );
+    let mut control = control_con_historico([0, 3, 0], historico, reloj());
+    control.llamar_desde_la_planta(planta(0)).unwrap();
+    pulsar_botonera(&mut control, 1, 7);
+    control.llamar_desde_la_planta(planta(3)).unwrap();
+    assert_eq!(
+        servicio(&control, 2),
+        ServicioDelAscensor::EsperandoDestino { pasos_esperando: 0 }
+    );
+
+    control.reposicionar_ascensores_libres().unwrap();
+
+    assert_eq!(
+        destinos_de_los_ascensores(&control),
+        [Some(7), None, Some(5)]
+    );
+    assert_eq!(planta_actual(&control, 2), planta(3));
 }

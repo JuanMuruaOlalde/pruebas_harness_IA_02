@@ -2,7 +2,9 @@ mod comun;
 
 use comun::*;
 use pruebas_harness_ia_02::adaptadores::RelojManual;
-use pruebas_harness_ia_02::dominio::{ErrorDelControlDeTrafico, ErrorDelEdificio};
+use pruebas_harness_ia_02::dominio::{
+    ErrorDelControlDeTrafico, ErrorDelEdificio, ServicioDelAscensor,
+};
 
 fn reloj() -> RelojManual {
     RelojManual::nuevo(lunes_a_las_ocho_y_cuarto())
@@ -51,28 +53,19 @@ fn un_ascensor_que_atiende_una_llamada_no_esta_libre() {
 }
 
 #[test]
-fn una_llamada_desde_la_planta_de_un_ascensor_libre_se_atiende_sin_moverlo() {
+fn una_llamada_desde_la_planta_de_un_ascensor_libre_se_atiende_sin_moverlo_y_espera_destino() {
     let mut control = control_con_ascensores_en_las_plantas([0, 3, 6], reloj());
 
     control.llamar_desde_la_planta(planta(3)).unwrap();
 
     assert_eq!(planta_actual(&control, 2), planta(3));
     assert_eq!(planta_de_destino(&control, 2), None);
-    assert!(esta_libre(&control, 2));
+    assert!(!esta_libre(&control, 2));
+    assert_eq!(
+        servicio(&control, 2),
+        ServicioDelAscensor::EsperandoDestino { pasos_esperando: 0 }
+    );
     assert!(control.llamadas_pendientes().is_empty());
-}
-
-#[test]
-fn el_ascensor_vuelve_a_estar_libre_al_llegar_a_la_planta_de_la_llamada() {
-    let mut control = control_estandar();
-    control.llamar_desde_la_planta(planta(3)).unwrap();
-
-    avanzar_pasos(&mut control, 2);
-    assert!(!esta_libre(&control, 1));
-
-    avanzar_pasos(&mut control, 1);
-    assert_eq!(planta_actual(&control, 1), planta(3));
-    assert!(esta_libre(&control, 1));
 }
 
 #[test]
@@ -102,10 +95,12 @@ fn las_llamadas_pendientes_se_atienden_por_orden_de_llegada_al_quedar_libres_asc
     control.llamar_desde_la_planta(planta(-2)).unwrap();
     control.llamar_desde_la_planta(planta(-1)).unwrap();
     assert_eq!(control.llamadas_pendientes(), vec![planta(-2), planta(-1)]);
-
     avanzar_pasos(&mut control, 2);
+    pulsar_botonera(&mut control, 1, 3);
 
-    assert_eq!(planta_actual(&control, 1), planta(2));
+    avanzar_pasos(&mut control, 1);
+
+    assert_eq!(planta_actual(&control, 1), planta(3));
     assert_eq!(planta_de_destino(&control, 1), Some(planta(-2)));
     assert!(!esta_libre(&control, 1));
     assert_eq!(control.llamadas_pendientes(), vec![planta(-1)]);

@@ -111,6 +111,7 @@ fn movimiento_desde_linea(linea: &str) -> Option<Movimiento> {
 fn motivo_a_texto(motivo: MotivoDeMovimiento) -> &'static str {
     match motivo {
         MotivoDeMovimiento::AtenderLlamada => "AtenderLlamada",
+        MotivoDeMovimiento::LlevarPersona => "LlevarPersona",
         MotivoDeMovimiento::Reposicionamiento => "Reposicionamiento",
     }
 }
@@ -118,6 +119,7 @@ fn motivo_a_texto(motivo: MotivoDeMovimiento) -> &'static str {
 fn motivo_desde_texto(texto: &str) -> Option<MotivoDeMovimiento> {
     match texto {
         "AtenderLlamada" => Some(MotivoDeMovimiento::AtenderLlamada),
+        "LlevarPersona" => Some(MotivoDeMovimiento::LlevarPersona),
         "Reposicionamiento" => Some(MotivoDeMovimiento::Reposicionamiento),
         _ => None,
     }

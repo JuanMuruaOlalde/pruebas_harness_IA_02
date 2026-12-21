@@ -180,3 +180,28 @@ fn el_historico_en_archivo_con_una_linea_mal_formada_devuelve_error_al_leer() {
         })
     );
 }
+
+#[test]
+fn el_historico_en_archivo_guarda_y_lee_el_motivo_llevar_persona() {
+    let archivo = ArchivoTemporal::nuevo("motivo_llevar_persona");
+    let viaje_de_una_persona = movimiento(
+        marca(2026, 12, 21, 8, 15, 5),
+        1,
+        0,
+        6,
+        MotivoDeMovimiento::LlevarPersona,
+    );
+    {
+        let mut historico = HistoricoEnArchivo::abrir(&archivo.ruta).unwrap();
+        historico.registrar(viaje_de_una_persona).unwrap();
+    }
+
+    let contenido = std::fs::read_to_string(&archivo.ruta).unwrap();
+    let historico_reabierto = HistoricoEnArchivo::abrir(&archivo.ruta).unwrap();
+
+    assert_eq!(contenido, "2026-12-21T08:15:05Z;1;0;6;LlevarPersona\n");
+    assert_eq!(
+        todos_los_movimientos(&historico_reabierto),
+        vec![viaje_de_una_persona]
+    );
+}

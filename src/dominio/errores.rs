@@ -30,6 +30,7 @@ pub enum ErrorDelHistorico {
 pub enum ErrorDelControlDeTrafico {
     Edificio(ErrorDelEdificio),
     Historico(ErrorDelHistorico),
+    AscensorNoEsperaDestino(IdentificadorDeAscensor),
 }
 
 impl From<ErrorDelEdificio> for ErrorDelControlDeTrafico {

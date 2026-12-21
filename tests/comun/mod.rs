@@ -4,7 +4,7 @@
 use pruebas_harness_ia_02::adaptadores::{HistoricoEnMemoria, RelojManual};
 use pruebas_harness_ia_02::dominio::{
     ControlDeTrafico, Edificio, HistoricoDeMovimientos, IdentificadorDeAscensor,
-    IdentificadorDePlanta, MarcaDeTiempoUtc, MotivoDeMovimiento, Movimiento,
+    IdentificadorDePlanta, MarcaDeTiempoUtc, MotivoDeMovimiento, Movimiento, ServicioDelAscensor,
 };
 
 pub type ControlDePrueba = ControlDeTrafico<HistoricoEnMemoria, RelojManual>;
@@ -139,4 +139,20 @@ pub fn todos_los_movimientos(control: &ControlDePrueba) -> Vec<Movimiento> {
         .historico()
         .movimientos_entre(marca(2000, 1, 1, 0, 0, 0), marca(2100, 1, 1, 0, 0, 0))
         .expect("el histórico en memoria no falla")
+}
+
+pub fn servicio(control: &ControlDePrueba, numero_de_ascensor: u32) -> ServicioDelAscensor {
+    control
+        .servicio_del_ascensor(ascensor(numero_de_ascensor))
+        .expect("el ascensor existe")
+}
+
+pub fn pulsar_botonera(
+    control: &mut ControlDePrueba,
+    numero_de_ascensor: u32,
+    numero_de_planta: i32,
+) {
+    control
+        .pulsar_boton_de_la_botonera(ascensor(numero_de_ascensor), planta(numero_de_planta))
+        .expect("el ascensor espera destino y la planta existe");
 }
