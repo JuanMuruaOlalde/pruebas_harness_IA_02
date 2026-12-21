@@ -1,3 +1,5 @@
 .env
 /target
 .claude/settings.local.json 
+# Histórico de movimientos que genera la aplicación al ejecutarse
+historico_de_movimientos.txt

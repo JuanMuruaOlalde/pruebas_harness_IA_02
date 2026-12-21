@@ -44,6 +44,12 @@ Nomenclatura a emplear. Se irá ampliando a medida que surjan nuevos conceptos/t
 - **franja horaria**: combinación de día de la semana y hora del día (por ejemplo, lunes de 08:00 a 08:59). Se usa para agrupar las llamadas del histórico.
 - **último mes**: los últimos 30 días hasta el momento actual.
 
+## Interfaz de usuario
+
+- **avance automático**: modo en el que la interfaz ejecuta un paso de simulación a intervalos regulares. Se puede pausar y reanudar.
+- **pasos simulados**: número de pasos de simulación ejecutados desde que se abrió la aplicación.
+- **vista del simulador**: foto, de solo lectura, del estado del simulador que la interfaz dibuja.
+
 ## Tiempo
 
 - **marca de tiempo**: instante en UTC, con precisión de segundos. Se escribe en formato ISO 8601: `AAAA-MM-DDTHH:MM:SSZ`.

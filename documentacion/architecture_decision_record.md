@@ -8,11 +8,13 @@ El marco habitual de trabajo es utilizar Rust como lenguaje de programación pri
 - Seguir la metodología DDD (Domain Driven Design).
 
 
-## Usar `egui` para el interfaz gráfico de usuario
+## Usar `egui` y `eframe` para el interfaz gráfico de usuario
 
 [https://crates.io/crates/egui](https://crates.io/crates/egui)
 
-Se ha acordado usarlo porque es sencillo de utilizar y está bien documentado. Por ahora, es suficiente para nuestros propósitos.
+[https://crates.io/crates/eframe](https://crates.io/crates/eframe)
+
+`egui` se ha acordado usarlo porque es sencillo de utilizar y está bien documentado. Por ahora, es suficiente para nuestros propósitos. Como se va a hacer una aplicación de escritorio, `eframe` se encarga de las ventanas.
 
 Fecha del acuerdo: 2026-12-20
 
