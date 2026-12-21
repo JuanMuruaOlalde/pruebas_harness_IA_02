@@ -14,10 +14,11 @@ pub use ascensor::{Ascensor, SentidoDeMovimiento};
 pub use control_de_trafico::ControlDeTrafico;
 pub use edificio::Edificio;
 pub use errores::{
-    ErrorDelControlDeTrafico, ErrorDelEdificio, ErrorDelHistorico, MotivoDeConfiguracionInvalida,
+    ErrorDeMarcaDeTiempo, ErrorDelControlDeTrafico, ErrorDelEdificio, ErrorDelHistorico,
+    MotivoDeConfiguracionInvalida,
 };
 pub use identificadores::{IdentificadorDeAscensor, IdentificadorDePlanta};
-pub use marca_de_tiempo::{DiaDeLaSemana, ErrorDeMarcaDeTiempo, FranjaHoraria, MarcaDeTiempoUtc};
+pub use marca_de_tiempo::{DiaDeLaSemana, FranjaHoraria, MarcaDeTiempoUtc};
 pub use movimiento::{MotivoDeMovimiento, Movimiento};
 pub use puertos::{HistoricoDeMovimientos, Reloj};
 pub use servicio_del_ascensor::{PASOS_MAXIMOS_DE_ESPERA_DE_LA_BOTONERA, ServicioDelAscensor};

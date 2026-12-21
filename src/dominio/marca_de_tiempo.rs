@@ -4,6 +4,8 @@ use chrono::{
     DateTime, Datelike, Days, NaiveDate, NaiveDateTime, TimeDelta, Timelike, Utc, Weekday,
 };
 
+use super::errores::ErrorDeMarcaDeTiempo;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DiaDeLaSemana {
     Lunes,
@@ -20,12 +22,6 @@ pub enum DiaDeLaSemana {
 pub struct FranjaHoraria {
     pub dia_de_la_semana: DiaDeLaSemana,
     pub hora_del_dia: u32,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ErrorDeMarcaDeTiempo {
-    ComponentesInvalidos,
-    TextoNoIso8601Utc(String),
 }
 
 /// Instante en UTC con precisión de segundos. Se escribe en ISO 8601: `AAAA-MM-DDTHH:MM:SSZ`.
