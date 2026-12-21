@@ -20,7 +20,7 @@ Te encargas de verificar que:
 
 Si la verificación es satisfactoria,
 
-- Mueve todo el contenido de la carpeta `trabajo/2_en_curso/` a una carpeta `trabajo/3_historico/AAAAMMDDTHHMMSS/` (donde AAAAMMDDTHHMMSS es un timestamp en formato ISO con el año, mes, dia, hora, minuto y segundo).
+- Mueve todo el contenido de la carpeta `trabajo/2_en_curso/` a una carpeta `trabajo/3_historico/AAAAMMDDTHHMMSS/` (donde AAAAMMDDTHHMMSS es un timestamp UTC en formato ISO con el año, mes, dia, hora, minuto y segundo).
 
 - Realiza un commit en el sistema de gestión de versiones.
 
