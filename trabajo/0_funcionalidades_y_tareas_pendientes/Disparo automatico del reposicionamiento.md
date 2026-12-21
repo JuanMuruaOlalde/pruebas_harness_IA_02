@@ -1,10 +1,14 @@
 # Disparo automático del reposicionamiento
 
-`ControlDeTrafico::reposicionar_ascensores_libres` solo se ejecuta cuando se le llama explícitamente.
+> nota: **A esta funcionalidad le falta pensarla mejor**. Lo recogido aquí hasta ahora son solo ideas preliminares. Borrar esta nota cuando se termine de definir la funcionalidad.
 
-Hay que decidir cuándo se lanza automáticamente. Por ejemplo:
-- cuando un ascensor queda libre tras atender una llamada,
-- al empezar cada franja horaria,
-- cada cierto número de pasos de simulación.
+`ControlDeTrafico::reposicionar_ascensores_libres` se ha de ejecutar automáticamente en ciertos momentos del día. Esos momentos serán configurables desde un archivo externo denominado `reposicionar_ascensores_libres_a_plantas_mas_demandadas.config`.
 
-Hay que evitar que los ascensores oscilen entre plantas por reposicionamientos demasiado frecuentes.
+En ese archivo se indicarán franjas horarias en formato hh:mm-hh:mm, una franja en cada linea.
+
+Durante esos intervalos de tiempo, se lanzará el reposicionamiento cada vez que un ascensor esté libre durante más de un minuto.
+
+¿Las franjas se configuran manualmente? , ¿seria conveniente que el propio `control_de_trafico` configurara las más habituales según uso. Me imagino que habrá pautas muy claras, por ejemplo en horarios habituales de entrada o salida según día de la semana ??
+
+
+
